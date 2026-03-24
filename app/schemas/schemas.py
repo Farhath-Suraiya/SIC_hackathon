@@ -66,3 +66,18 @@ class AuditLogResponse(BaseModel):
     timestamp: datetime
     class Config:
         from_attributes = True
+
+class ProfileUpdate(BaseModel):
+    email: Optional[EmailStr] = None
+    password: Optional[str] = None
+
+class SupportRequestCreate(BaseModel):
+    message: str
+
+class SupportRequestResponse(BaseModel):
+    id: int
+    user_id: int
+    message: str
+    created_at: datetime
+    class Config:
+        from_attributes = True

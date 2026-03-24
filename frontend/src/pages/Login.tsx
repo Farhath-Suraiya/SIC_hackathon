@@ -25,6 +25,7 @@ const Login: React.FC = () => {
       const { access_token, user } = response.data;
       
       login(access_token, user);
+      alert('New login detected');
       navigate('/dashboard');
     } catch (err: any) {
       setError(err.response?.data?.detail || 'Invalid username or password');

@@ -9,6 +9,8 @@ import Dashboard from './pages/Dashboard';
 import UploadReport from './pages/UploadReport';
 import ViewReports from './pages/ViewReports';
 import GenerateToken from './pages/GenerateToken';
+import Profile from './pages/Profile';
+import Help from './pages/Help';
 
 const App: React.FC = () => {
   return (
@@ -19,6 +21,22 @@ const App: React.FC = () => {
           <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+            <Route 
+              path="/profile" 
+              element={
+                <ProtectedRoute>
+                  <Profile />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/help" 
+              element={
+                <ProtectedRoute>
+                  <Help />
+                </ProtectedRoute>
+              } 
+            />
             <Route 
               path="/dashboard" 
               element={

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { LogOut, Activity, FileText, Upload, Key } from 'lucide-react';
+import { LogOut, Activity, FileText, Upload, Key, User, HelpCircle } from 'lucide-react';
 
 const Navbar: React.FC = () => {
   const { user, logout } = useAuth();
@@ -43,6 +43,14 @@ const Navbar: React.FC = () => {
                 <Upload className="h-4 w-4" /> Upload Report
               </Link>
             )}
+
+            <Link to="/help" className="text-gray-600 hover:text-blue-600 px-3 py-2 rounded-md font-medium text-sm flex items-center gap-1">
+              <HelpCircle className="h-4 w-4" /> Help
+            </Link>
+            
+            <Link to="/profile" className="text-gray-600 hover:text-blue-600 px-3 py-2 rounded-md font-medium text-sm flex items-center gap-1">
+              <User className="h-4 w-4" /> Profile
+            </Link>
 
             <button
               onClick={handleLogout}
