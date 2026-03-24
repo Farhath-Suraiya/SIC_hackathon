@@ -17,11 +17,8 @@ frontend_origin = os.getenv("FRONTEND_ORIGIN", "http://127.0.0.1:5173")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        frontend_origin,
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-    ],
+    allow_origins=[],
+    allow_origin_regex=r"http(s)?://.*",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
