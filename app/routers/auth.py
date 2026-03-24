@@ -10,6 +10,10 @@ from datetime import timedelta
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
+@router.get("/login")
+def login_route_info():
+    return {"detail": "Use POST /auth/login with form-encoded username and password"}
+
 @router.post("/register", response_model=UserResponse)
 def register(user: UserCreate, db: Session = Depends(get_db)):
     db_user = db.query(User).filter(User.username == user.username).first()

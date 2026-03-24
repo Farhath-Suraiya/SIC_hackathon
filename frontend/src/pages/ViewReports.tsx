@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import api from '../api/axios';
+import api, { API_BASE_URL } from '../api/axios';
 import { FileText, Download, Calendar, Tag, Search, Info } from 'lucide-react';
 
 interface Report {
@@ -33,6 +33,9 @@ const ViewReports: React.FC = () => {
     r.report_type.toLowerCase().includes(searchTerm.toLowerCase()) || 
     r.description?.toLowerCase().includes(searchTerm.toLowerCase())
   );
+
+  const getReportUrl = (filePath: string) =>
+    `${API_BASE_URL}/${filePath.replace(/\\/g, '/')}`;
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-10">
@@ -87,7 +90,7 @@ const ViewReports: React.FC = () => {
                 </p>
                 <div className="flex gap-3">
                   <a 
-                    href={`http://127.0.0.1:8000/${report.file_path.replace(/\\/g, '/')}`} 
+                    href={getReportUrl(report.file_path)}
                     target="_blank" 
                     rel="noopener noreferrer"
                     className="flex-1 bg-blue-600 text-white rounded-xl py-2.5 font-semibold text-sm flex items-center justify-center gap-2 hover:bg-blue-700 transition-colors"
@@ -95,7 +98,7 @@ const ViewReports: React.FC = () => {
                     <FileText size={16} /> Open
                   </a>
                   <a 
-                    href={`http://127.0.0.1:8000/${report.file_path.replace(/\\/g, '/')}`} 
+                    href={getReportUrl(report.file_path)}
                     download
                     className="bg-gray-50 text-gray-600 rounded-xl px-4 py-2.5 font-semibold text-sm flex items-center justify-center hover:bg-gray-100 transition-colors border border-gray-200"
                   >

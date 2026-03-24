@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/axios';
 import { Activity, Lock, User } from 'lucide-react';
@@ -13,18 +13,21 @@ const Login: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError('');
     try {
-      const formData = new FormData();
-      formData.append('username', username);
+      const formData = new URLSearchParams();
+      formData.append('username', username.trim());
       formData.append('password', password);
       
-      const response = await api.post('/auth/login', formData);
+      const response = await api.post('/auth/login', formData, {
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      });
       const { access_token, user } = response.data;
       
       login(access_token, user);
       navigate('/dashboard');
     } catch (err: any) {
-      setError('Invalid username or password');
+      setError(err.response?.data?.detail || 'Invalid username or password');
     }
   };
 
@@ -87,6 +90,12 @@ const Login: React.FC = () => {
               >
                 Sign In
               </button>
+            </div>
+            <div className="text-center mt-4 text-sm text-gray-600">
+              Don't have an account?{' '}
+              <Link to="/register" className="text-blue-600 font-bold hover:underline">
+                Sign Up
+              </Link>
             </div>
           </form>
         </div>
