@@ -12,116 +12,140 @@ const UploadReport: React.FC = () => {
   const [message, setMessage] = useState('');
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files) setFile(e.target.files[0]);
+    if (e.target.files && e.target.files.length > 0) {
+      setFile(e.target.files[0]);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!file) return;
+
+    // ✅ VALIDATION
+    if (!file) {
+      setStatus('error');
+      setMessage('Please select a file');
+      return;
+    }
+
+    if (!token && !patientId) {
+      setStatus('error');
+      setMessage('Provide patient ID or token');
+      return;
+    }
 
     setStatus('loading');
-    const formData = new FormData();
-    if (token) formData.append('token', token);
-    else if (patientId) formData.append('patient_id', patientId);
-    
-    formData.append('report_type', reportType);
-    formData.append('description', description);
-    formData.append('file', file);
 
     try {
-      await api.post('/reports/upload-report', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
+      const formData = new FormData();
+
+      if (token) {
+        formData.append('token', token);
+      } else {
+        formData.append('patient_id', patientId);
+      }
+
+      formData.append('report_type', reportType);
+      formData.append('description', description || '');
+      formData.append('file', file);
+
+      // ✅ DO NOT SET CONTENT-TYPE MANUALLY
+      await api.post('/reports/upload-report', formData);
+
       setStatus('success');
       setMessage('Report uploaded successfully!');
+
+      // Reset
       setFile(null);
       setDescription('');
+      setPatientId('');
+      setToken('');
+
     } catch (err: any) {
       setStatus('error');
-      setMessage(err.response?.data?.detail || 'Failed to upload report');
+
+      const detail = err.response?.data?.detail;
+      if (detail) {
+        if (Array.isArray(detail) && detail.length > 0) {
+          setMessage(detail[0].msg || JSON.stringify(detail[0]));
+        } else {
+          setMessage(typeof detail === 'string' ? detail : JSON.stringify(detail));
+        }
+      } else {
+        setMessage('Upload failed. Check backend.');
+      }
     }
   };
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-10">
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+      <div className="bg-white rounded-2xl shadow border border-gray-100 overflow-hidden">
+
         <div className="bg-blue-600 p-6 text-white">
           <h1 className="text-2xl font-bold flex items-center gap-2">
             <Upload className="h-6 w-6" /> Upload Medical Report
           </h1>
-          <p className="opacity-90 text-sm mt-1">Provide patient identification and report details</p>
         </div>
 
         <form onSubmit={handleSubmit} className="p-8 space-y-6">
+
           {status === 'success' && (
-            <div className="bg-green-50 text-green-700 p-4 rounded-xl flex items-center gap-3 font-medium border border-green-100">
+            <div className="bg-green-100 text-green-700 p-3 rounded flex items-center gap-2">
               <CheckCircle /> {message}
             </div>
           )}
+
           {status === 'error' && (
-            <div className="bg-red-50 text-red-700 p-4 rounded-xl flex items-center gap-3 font-medium border border-red-100">
+            <div className="bg-red-100 text-red-700 p-3 rounded flex items-center gap-2">
               <AlertCircle /> {message}
             </div>
           )}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">Patient ID (Manual)</label>
-                <input
-                  type="number"
-                  disabled={!!token}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
-                  placeholder="e.g. 42"
-                  value={patientId}
-                  onChange={(e) => setPatientId(e.target.value)}
-                />
-              </div>
-              <div className="relative">
-                <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-gray-200"></div></div>
-                <div className="relative flex justify-center text-xs uppercase"><span className="bg-white px-2 text-gray-400">OR</span></div>
-              </div>
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">Access Token</label>
-                <input
-                  type="text"
-                  disabled={!!patientId}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50"
-                  placeholder="Paste secure token here"
-                  value={token}
-                  onChange={(e) => setToken(e.target.value)}
-                />
-              </div>
-            </div>
+          {/* Patient / Token */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">Report Type</label>
-                <select
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                  value={reportType}
-                  onChange={(e) => setReportType(e.target.value)}
-                >
-                  <option value="blood">Blood Test</option>
-                  <option value="scan">MRI/CT Scan</option>
-                  <option value="bp">Blood Pressure</option>
-                  <option value="prescription">Prescription</option>
-                  <option value="other">Other</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">Description (Optional)</label>
-                <textarea
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 h-[108px] resize-none"
-                  placeholder="Notes about the report..."
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                />
-              </div>
-            </div>
+            <input
+              type="number"
+              placeholder="Patient ID"
+              disabled={!!token}
+              value={patientId}
+              onChange={(e) => setPatientId(e.target.value)}
+              className="border p-2 rounded"
+            />
+
+            <input
+              type="text"
+              placeholder="Access Token"
+              disabled={!!patientId}
+              value={token}
+              onChange={(e) => setToken(e.target.value)}
+              className="border p-2 rounded"
+            />
+
           </div>
 
-          <div className="border-2 border-dashed border-gray-200 rounded-2xl p-8 text-center hover:border-blue-400 transition-colors bg-gray-50/50">
+          {/* Report Type */}
+          <select
+            value={reportType}
+            onChange={(e) => setReportType(e.target.value)}
+            className="w-full border p-2 rounded"
+          >
+            <option value="blood">Blood</option>
+            <option value="scan">Scan</option>
+            <option value="bp">BP</option>
+            <option value="prescription">Prescription</option>
+            <option value="other">Other</option>
+          </select>
+
+          {/* Description */}
+          <textarea
+            placeholder="Description"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            className="w-full border p-2 rounded"
+          />
+
+          {/* File Upload */}
+          <div className="border-2 border-dashed border-gray-200 rounded-lg p-6 text-center hover:border-blue-400 transition-colors bg-gray-50/50">
             <input
               type="file"
               id="file-upload"
@@ -129,22 +153,24 @@ const UploadReport: React.FC = () => {
               onChange={handleFileChange}
               required
             />
-            <label htmlFor="file-upload" className="cursor-pointer">
-              <div className="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-                <FileText className="text-blue-600 h-8 w-8" />
+            <label htmlFor="file-upload" className="cursor-pointer flex flex-col items-center gap-2">
+              <div className="bg-blue-100 w-12 h-12 rounded-full flex items-center justify-center">
+                <FileText className="text-blue-600 h-6 w-6" />
               </div>
-              <p className="text-gray-900 font-semibold">{file ? file.name : 'Select Report File'}</p>
-              <p className="text-gray-500 text-sm mt-1">PDF, Image, or Doc (max 10MB)</p>
+              <p className="text-sm font-medium text-gray-700">
+                {file ? file.name : 'Select Report File (PDF, Image, Doc)'}
+              </p>
             </label>
           </div>
 
           <button
             type="submit"
             disabled={status === 'loading'}
-            className="w-full py-4 bg-blue-600 text-white rounded-xl font-bold shadow-lg shadow-blue-200 hover:bg-blue-700 disabled:bg-gray-400 transition-all"
+            className="w-full bg-blue-600 text-white py-2 rounded"
           >
-            {status === 'loading' ? 'Uploading...' : 'Confirm and Upload Report'}
+            {status === 'loading' ? 'Uploading...' : 'Upload Report'}
           </button>
+
         </form>
       </div>
     </div>

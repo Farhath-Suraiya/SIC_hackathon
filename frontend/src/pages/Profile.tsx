@@ -6,7 +6,9 @@ const Profile: React.FC = () => {
   const [profile, setProfile] = useState<any>(null);
   const [activities, setActivities] = useState<any[]>([]);
   const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
@@ -39,10 +41,26 @@ const Profile: React.FC = () => {
     setMessage('');
     setError('');
     
+    if (newPassword || confirmPassword) {
+      if (!currentPassword) {
+        setError("Please enter your current password to set a new password.");
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        setError("New password and confirm password do not match.");
+        return;
+      }
+    }
+    
     try {
       const updateData: any = {};
       if (email !== profile.email) updateData.email = email;
-      if (password) updateData.password = password;
+      
+      if (currentPassword && newPassword) {
+        updateData.current_password = currentPassword;
+        updateData.new_password = newPassword;
+        updateData.confirm_password = confirmPassword;
+      }
       
       if (Object.keys(updateData).length === 0) {
         return;
@@ -50,7 +68,9 @@ const Profile: React.FC = () => {
 
       const res = await api.put('/users/profile', updateData);
       setProfile(res.data);
-      setPassword('');
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
       setMessage('Profile updated successfully!');
     } catch (err: any) {
       setError(err.response?.data?.detail || 'Update failed');
@@ -99,20 +119,43 @@ const Profile: React.FC = () => {
               </div>
             </div>
             
-            <div>
-              <label className="block text-sm font-medium text-gray-700">New Password (optional)</label>
-              <div className="mt-1">
-                <input
-                  type="password"
-                  placeholder="Leave blank to keep same"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full border border-gray-300 px-3 py-2 rounded-lg"
-                />
+            <div className="pt-4 border-t border-gray-100">
+              <h3 className="text-sm font-bold text-gray-900 mb-2">Change Password</h3>
+              <div className="space-y-3">
+                <div>
+                  <label className="block text-xs font-medium text-gray-700">Current Password</label>
+                  <input
+                    type="password"
+                    placeholder="Enter current password"
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    className="w-full border mt-1 border-gray-300 px-3 py-2 rounded-lg text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-700">New Password</label>
+                  <input
+                    type="password"
+                    placeholder="Enter new password"
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    className="w-full border mt-1 border-gray-300 px-3 py-2 rounded-lg text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-700">Confirm New Password</label>
+                  <input
+                    type="password"
+                    placeholder="Re-type new password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    className="w-full border mt-1 border-gray-300 px-3 py-2 rounded-lg text-sm"
+                  />
+                </div>
               </div>
             </div>
 
-            <button type="submit" className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700">
+            <button type="submit" className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 mt-4">
               Update Profile
             </button>
           </form>
@@ -128,7 +171,7 @@ const Profile: React.FC = () => {
                 <li key={act.id} className="flex items-start bg-gray-50 p-3 rounded-md border border-gray-100">
                   <CheckCircle size={18} className="text-green-500 mt-1 mr-3 flex-shrink-0" />
                   <div>
-                    <p className="text-sm font-medium text-gray-900">New login detected</p>
+                    <p className="text-sm font-medium text-gray-900">Login detected</p>
                     <p className="text-xs text-gray-500">{new Date(act.timestamp).toLocaleString()}</p>
                   </div>
                 </li>

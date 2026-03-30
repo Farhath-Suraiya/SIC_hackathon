@@ -18,10 +18,13 @@ class User(Base):
     email = Column(String, unique=True, index=True)
     hashed_password = Column(String)
     role = Column(Enum(UserRole), default=UserRole.PATIENT)
+    accepted_terms = Column(Integer, default=0)
 
     reports_owned = relationship("Report", back_populates="patient", foreign_keys="Report.patient_id")
     reports_uploaded = relationship("Report", back_populates="uploader", foreign_keys="Report.uploaded_by")
     tokens = relationship("Token", back_populates="patient")
+    notifications = relationship("Notification", back_populates="user")
+    otp = relationship("UserOTP", back_populates="user", uselist=False)
 
 class Report(Base):
     __tablename__ = "reports"
@@ -66,3 +69,40 @@ class SupportRequest(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
     user = relationship("User")
+
+class UserDevice(Base):
+    __tablename__ = "user_devices"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"))
+    user_agent = Column(String)
+
+class SecurityNotification(Base):
+    __tablename__ = "security_notifications"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"))
+    message = Column(String)
+    is_read = Column(Integer, default=0)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+class Notification(Base):
+    __tablename__ = "notifications"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"))
+    message = Column(String)
+    is_read = Column(Integer, default=0)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    user = relationship("User", back_populates="notifications")
+
+class UserOTP(Base):
+    __tablename__ = "user_otps"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"))
+    otp_code = Column(String)
+    expiry_time = Column(DateTime)
+
+    user = relationship("User", back_populates="otp")

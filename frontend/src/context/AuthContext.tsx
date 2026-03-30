@@ -5,6 +5,7 @@ interface User {
   username: string;
   email: string;
   role: 'patient' | 'doctor' | 'lab' | 'pharmacy';
+  accepted_terms: boolean;
 }
 
 interface AuthContextType {

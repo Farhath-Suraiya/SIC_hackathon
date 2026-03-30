@@ -3,11 +3,7 @@ from datetime import datetime
 from typing import Optional, List
 import enum
 
-class UserRole(str, enum.Enum):
-    PATIENT = "patient"
-    DOCTOR = "doctor"
-    LAB = "lab"
-    PHARMACY = "pharmacy"
+from app.models.models import UserRole
 
 class UserBase(BaseModel):
     username: str
@@ -19,13 +15,23 @@ class UserCreate(UserBase):
 
 class UserResponse(UserBase):
     id: int
+    accepted_terms: bool = False
     class Config:
         from_attributes = True
 
 class Token(BaseModel):
-    access_token: str
-    token_type: str
-    user: UserResponse
+    access_token: Optional[str] = None
+    token_type: Optional[str] = None
+    user: Optional[UserResponse] = None
+    requires_mfa: bool = False
+    message: Optional[str] = None
+    username: Optional[str] = None
+    email: Optional[str] = None
+    otp_debug: Optional[str] = None
+
+class OTPVerify(BaseModel):
+    username: str
+    otp_code: str
 
 class TokenData(BaseModel):
     username: Optional[str] = None
@@ -69,7 +75,9 @@ class AuditLogResponse(BaseModel):
 
 class ProfileUpdate(BaseModel):
     email: Optional[EmailStr] = None
-    password: Optional[str] = None
+    current_password: Optional[str] = None
+    new_password: Optional[str] = None
+    confirm_password: Optional[str] = None
 
 class SupportRequestCreate(BaseModel):
     message: str
@@ -78,6 +86,24 @@ class SupportRequestResponse(BaseModel):
     id: int
     user_id: int
     message: str
+    created_at: datetime
+    class Config:
+        from_attributes = True
+
+class SecurityNotificationResponse(BaseModel):
+    id: int
+    user_id: int
+    message: str
+    is_read: int
+    created_at: datetime
+    class Config:
+        from_attributes = True
+
+class NotificationResponse(BaseModel):
+    id: int
+    user_id: int
+    message: str
+    is_read: int
     created_at: datetime
     class Config:
         from_attributes = True

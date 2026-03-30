@@ -1,37 +1,44 @@
 import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
-from app.database import engine, Base
-from app.routers import auth, reports, tokens, users, support
 
-Base.metadata.create_all(bind=engine)
+# 🔥 CREATE APP FIRST
+app = FastAPI()
 
-app = FastAPI(
-    title="Secure Medical Report Management System",
-    description="API for Secure Centralized Medical Report Management",
-    version="1.0.0"
-)
-
-frontend_origin = os.getenv("FRONTEND_ORIGIN", "http://127.0.0.1:5173")
-
+# 🔥 ADD CORS IMMEDIATELY (VERY IMPORTANT)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[],
-    allow_origin_regex=r"http(s)?://.*",
+    allow_origins=[
+        "http://localhost:5175",
+        "http://127.0.0.1:5175"
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
+# 🔥 NOW IMPORT EVERYTHING (AFTER CORS)
+from fastapi.staticfiles import StaticFiles
+from app.database import engine, Base
+from app.routers import auth, reports, tokens, users, support, notifications
+
+# Create tables
+Base.metadata.create_all(bind=engine)
+
+# Static folder
+if not os.path.exists("uploads"):
+    os.makedirs("uploads")
+
 app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 
+# Include routers
 app.include_router(auth.router)
 app.include_router(reports.router)
 app.include_router(tokens.router)
 app.include_router(users.router)
 app.include_router(support.router)
+app.include_router(notifications.router)
 
 @app.get("/")
-def read_root():
-    return {"message": "Welcome to the Secure Medical Report Management System API"}
+def root():
+    return {"message": "API working"}
